@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyek - Admin Portofolio</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header"><a href="/admin/dashboard" class="sidebar-logo"><i class="fas fa-layer-group"></i> AdminPorto</a><div class="sidebar-subtitle">Panel Pengelola Portofolio</div></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Utama</div>
+            <a href="/admin/dashboard" class="sidebar-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <div class="nav-section-title">Konten</div>
+            <a href="/admin/profiles" class="sidebar-link"><i class="fas fa-user"></i> Profil</a>
+            <a href="/admin/skills" class="sidebar-link"><i class="fas fa-code"></i> Skills</a>
+            <a href="/admin/experience" class="sidebar-link"><i class="fas fa-briefcase"></i> Pengalaman</a>
+            <a href="/admin/projects" class="sidebar-link"><i class="fas fa-project-diagram"></i> Proyek</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user"><div class="user-avatar">A</div><div class="user-info"><div class="user-name" id="admin-username">Admin</div><div class="user-role">Administrator</div></div></div>
+            <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="topbar"><div><div class="topbar-title">Proyek</div><div class="topbar-subtitle">Kelola daftar proyek</div></div>
+        <button class="btn btn-primary" onclick="openModal('proj-modal');resetForm()"><i class="fas fa-plus"></i> Tambah Proyek</button></div>
+        <div class="page-content">
+            <div id="proj-alert"></div>
+            <div class="card">
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>#</th><th>Gambar</th><th>Judul Proyek</th><th>Tech Stack</th><th>Aksi</th></tr></thead>
+                        <tbody id="proj-tbody"><tr><td colspan="5" style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin"></i> Memuat...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="proj-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title" id="modal-title">Tambah Proyek</span>
+            <button class="modal-close" onclick="closeModal('proj-modal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="proj-id">
+            <div class="form-group"><label>Judul Proyek *</label><input type="text" id="proj-title" class="form-control" placeholder="Nama proyek Anda"></div>
+            <div class="form-group"><label>Deskripsi *</label><textarea id="proj-desc" class="form-control" rows="3" placeholder="Jelaskan tentang proyek ini..."></textarea></div>
+            <div class="form-group"><label>Tech Stack *</label><input type="text" id="proj-tech" class="form-control" placeholder="Python, Flask, MySQL (pisahkan dengan koma)"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Demo URL</label><input type="url" id="proj-demo" class="form-control" placeholder="https://demo.com"></div>
+                <div class="form-group"><label>GitHub URL</label><input type="url" id="proj-code" class="form-control" placeholder="https://github.com/..."></div>
+            </div>
+            <!-- Upload gambar proyek -->
+            <div class="form-group">
+                <label>Gambar Proyek (via Cloudinary)</label>
+                <input type="file" id="proj-img-file" accept="image/*" style="display:none">
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('proj-img-file').click()"><i class="fas fa-upload"></i> Upload Gambar</button>
+                    <span id="upload-status" style="font-size:0.8rem;color:#64748b;"></span>
+                </div>
+                <input type="hidden" id="proj-image-url">
+                <div id="proj-img-preview" style="margin-top:10px;"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('proj-modal')">Batal</button>
+            <button class="btn btn-primary" onclick="saveProject()"><i class="fas fa-save"></i> Simpan</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/base.js"></script>
+<script>
+document.getElementById('proj-img-file').addEventListener('change', async function() {
+    const file = this.files[0];
+    if (!file) return;
+    const status = document.getElementById('upload-status');
+    status.textContent = '⏳ Mengupload ke Cloudinary...';
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('folder', 'portfolio/projects');
+    try {
+        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (json.success) {
+            document.getElementById('proj-image-url').value = json.url;
+            document.getElementById('proj-img-preview').innerHTML = `<img src="${json.url}" style="max-width:180px;max-height:120px;border-radius:8px;border:2px solid #e2e8f0;margin-top:8px;">`;
+            status.textContent = '✅ Upload berhasil!';
+            status.style.color = '#16a34a';
+        } else {
+            status.textContent = '❌ ' + json.message;
+            status.style.color = '#dc2626';
+        }
+    } catch(e) { status.textContent = '❌ Upload gagal.'; status.style.color = '#dc2626'; }
+});
+
+async function loadProjects() {
+    const res = await fetch('/api/projects');
+    const json = await res.json();
+    const tbody = document.getElementById('proj-tbody');
+    if (!json.data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#64748b;">Belum ada proyek.</td></tr>'; return; }
+    tbody.innerHTML = json.data.map((p, i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${p.image_url ? `<img src="${p.image_url}" style="width:52px;height:40px;object-fit:cover;border-radius:6px;">` : '<i class="fas fa-image" style="color:#cbd5e1;font-size:1.5rem;"></i>'}</td>
+            <td><strong>${p.title}</strong><br><small style="color:#64748b;">${(p.description||'').substring(0,60)}...</small></td>
+            <td><div style="display:flex;flex-wrap:wrap;gap:4px;">${(p.tech_stack||'').split(',').map(t=>`<span class="badge badge-primary">${t.trim()}</span>`).join('')}</div></td>
+            <td><div class="action-btns">
+                <button class="btn btn-secondary btn-sm" onclick="editProject(${p.id})"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id},'${p.title}')"><i class="fas fa-trash"></i></button>
+            </div></td>
+        </tr>
+    `).join('');
+}
+
+function resetForm() {
+    ['proj-id','proj-title','proj-desc','proj-tech','proj-demo','proj-code','proj-image-url'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('proj-img-preview').innerHTML = '';
+    document.getElementById('upload-status').textContent = '';
+    document.getElementById('modal-title').textContent = 'Tambah Proyek';
+}
+
+async function editProject(id) {
+    const res = await fetch(`/api/admin/projects/${id}`);
+    const json = await res.json();
+    if (!json.success) return;
+    const p = json.data;
+    document.getElementById('proj-id').value = p.id;
+    document.getElementById('proj-title').value = p.title;
+    document.getElementById('proj-desc').value = p.description || '';
+    document.getElementById('proj-tech').value = p.tech_stack || '';
+    document.getElementById('proj-demo').value = p.demo_url || '';
+    document.getElementById('proj-code').value = p.code_url || '';
+    document.getElementById('proj-image-url').value = p.image_url || '';
+    document.getElementById('proj-img-preview').innerHTML = p.image_url ? `<img src="${p.image_url}" style="max-width:180px;max-height:120px;border-radius:8px;border:2px solid #e2e8f0;margin-top:8px;">` : '';
+    document.getElementById('modal-title').textContent = 'Edit Proyek';
+    openModal('proj-modal');
+}
+
+async function saveProject() {
+    const id = document.getElementById('proj-id').value;
+    const data = {
+        title: document.getElementById('proj-title').value,
+        description: document.getElementById('proj-desc').value,
+        tech_stack: document.getElementById('proj-tech').value,
+        demo_url: document.getElementById('proj-demo').value || '#',
+        code_url: document.getElementById('proj-code').value || '#',
+        image_url: document.getElementById('proj-image-url').value
+    };
+    if (!data.title) { alert('Judul proyek harus diisi!'); return; }
+    const url = id ? `/api/admin/projects/${id}` : '/api/admin/projects';
+    const method = id ? 'PUT' : 'POST';
+    const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    const json = await res.json();
+    closeModal('proj-modal');
+    showAlert('proj-alert', json.message, json.success ? 'success' : 'error');
+    if (json.success) loadProjects();
+}
+
+async function deleteProject(id, name) {
+    confirmDelete(`Hapus proyek "${name}"?`, async () => {
+        const res = await fetch(`/api/admin/projects/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        showAlert('proj-alert', json.message, json.success ? 'success' : 'error');
+        if (json.success) loadProjects();
+    });
+}
+document.addEventListener('DOMContentLoaded', loadProjects);
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio</title>
+    <link rel="stylesheet" href="utama/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ======= NAVBAR ======= -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="#home" class="nav-logo" id="nav-logo">Porto.</a>
+        <ul class="nav-menu" id="nav-menu">
+            <li><a href="#home" class="nav-link">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#skills" class="nav-link">Skills</a></li>
+            <li><a href="#experience" class="nav-link">Experience</a></li>
+            <li><a href="#projects" class="nav-link">Projects</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+
+<!-- ======= HERO ======= -->
+<section class="hero" id="home">
+    <div class="hero-container">
+        <div class="hero-text">
+            <p class="hero-greeting">Selamat Datang di Portofolio Saya</p>
+            <h1 class="hero-name">Halo, Saya <span id="hero-name">...</span></h1>
+            <p class="hero-title" id="hero-title">...</p>
+            <div class="hero-btns">
+                <a href="#projects" class="btn btn-primary">Lihat Proyek</a>
+                <a href="#contact" class="btn btn-outline">Hubungi Saya</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="hero-img-wrapper">
+                <img src="" alt="Profile Photo" id="hero-photo" onerror="this.src='https://ui-avatars.com/api/?name=Portfolio&size=300&background=2563eb&color=fff&bold=true'">
+            </div>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <a href="#about"><i class="fas fa-chevron-down"></i></a>
+    </div>
+</section>
+
+<!-- ======= ABOUT ======= -->
+<section class="about section" id="about">
+    <div class="container">
+        <div class="section-header">
+            <h2>Tentang Saya</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="about-content">
+            <div class="about-img">
+                <img src="" id="about-photo" alt="About Photo" onerror="this.src='https://ui-avatars.com/api/?name=Portfolio&size=400&background=2563eb&color=fff&bold=true'">
+            </div>
+            <div class="about-text">
+                <h3 id="about-title">...</h3>
+                <p id="about-desc">...</p>
+                <div class="about-info">
+                    <div class="info-item"><i class="fas fa-envelope"></i><span id="about-email">...</span></div>
+                    <div class="info-item"><i class="fas fa-phone"></i><span id="about-phone">...</span></div>
+                    <div class="info-item"><i class="fas fa-map-marker-alt"></i><span id="about-location">...</span></div>
+                </div>
+                <div class="about-social">
+                    <a href="#" id="social-github" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="#" id="social-linkedin" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" id="social-instagram" target="_blank"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======= SKILLS ======= -->
+<section class="skills section" id="skills">
+    <div class="container">
+        <div class="section-header">
+            <h2>Keahlian</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="skills-grid" id="skills-grid">
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>
+        </div>
+    </div>
+</section>
+
+<!-- ======= EXPERIENCE ======= -->
+<section class="experience section" id="experience">
+    <div class="container">
+        <div class="section-header">
+            <h2>Pengalaman</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="timeline" id="timeline">
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>
+        </div>
+    </div>
+</section>
+
+<!-- ======= PROJECTS ======= -->
+<section class="projects section" id="projects">
+    <div class="container">
+        <div class="section-header">
+            <h2>Proyek Saya</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="projects-grid" id="projects-grid">
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>
+        </div>
+    </div>
+</section>
+
+<!-- ======= CONTACT ======= -->
+<section class="contact section" id="contact">
+    <div class="container">
+        <div class="section-header">
+            <h2>Hubungi Saya</h2>
+            <div class="section-line"></div>
+            <p>Tertarik untuk berkolaborasi atau punya pertanyaan? Jangan ragu untuk mengirim pesan.</p>
+        </div>
+        <div class="contact-content">
+            <form class="contact-form" id="contact-form">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="contact-name" placeholder="Masukkan nama Anda" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="contact-email" placeholder="email@contoh.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Pesan</label>
+                    <textarea id="contact-message" rows="5" placeholder="Tulis pesan Anda di sini..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="send-btn">
+                    <i class="fas fa-paper-plane"></i> Kirim Pesan
+                </button>
+                <div id="contact-alert" class="alert" style="display:none;"></div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ======= FOOTER ======= -->
+<footer class="footer">
+    <div class="container">
+        <p id="footer-name">© 2024 Portfolio. All Rights Reserved.</p>
+        <div class="footer-social">
+            <a href="#" id="footer-github" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="#" id="footer-linkedin" target="_blank"><i class="fab fa-linkedin"></i></a>
+            <a href="#" id="footer-instagram" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script src="utama/js/script.js"></script>
+</body>
+</html>

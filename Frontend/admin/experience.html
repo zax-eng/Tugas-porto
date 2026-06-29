@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengalaman - Admin Portofolio</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header"><a href="/admin/dashboard" class="sidebar-logo"><i class="fas fa-layer-group"></i> AdminPorto</a><div class="sidebar-subtitle">Panel Pengelola Portofolio</div></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Utama</div>
+            <a href="/admin/dashboard" class="sidebar-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <div class="nav-section-title">Konten</div>
+            <a href="/admin/profiles" class="sidebar-link"><i class="fas fa-user"></i> Profil</a>
+            <a href="/admin/skills" class="sidebar-link"><i class="fas fa-code"></i> Skills</a>
+            <a href="/admin/experience" class="sidebar-link"><i class="fas fa-briefcase"></i> Pengalaman</a>
+            <a href="/admin/projects" class="sidebar-link"><i class="fas fa-project-diagram"></i> Proyek</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user"><div class="user-avatar">A</div><div class="user-info"><div class="user-name" id="admin-username">Admin</div><div class="user-role">Administrator</div></div></div>
+            <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="topbar"><div><div class="topbar-title">Pengalaman</div><div class="topbar-subtitle">Kelola riwayat pengalaman</div></div>
+        <button class="btn btn-primary" onclick="openModal('exp-modal');resetForm()"><i class="fas fa-plus"></i> Tambah Pengalaman</button></div>
+        <div class="page-content">
+            <div id="exp-alert"></div>
+            <div class="card">
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>#</th><th>Jabatan</th><th>Perusahaan / Institusi</th><th>Periode</th><th>Aksi</th></tr></thead>
+                        <tbody id="exp-tbody"><tr><td colspan="5" style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin"></i> Memuat...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="exp-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title" id="modal-title">Tambah Pengalaman</span>
+            <button class="modal-close" onclick="closeModal('exp-modal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="exp-id">
+            <div class="form-group"><label>Jabatan / Posisi *</label><input type="text" id="exp-title" class="form-control" placeholder="Contoh: Web Developer Intern"></div>
+            <div class="form-group"><label>Perusahaan / Institusi *</label><input type="text" id="exp-company" class="form-control" placeholder="Contoh: PT. Teknologi Maju"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Tahun Mulai *</label><input type="text" id="exp-start" class="form-control" placeholder="2022"></div>
+                <div class="form-group"><label>Tahun Selesai</label><input type="text" id="exp-end" class="form-control" placeholder="Sekarang"></div>
+            </div>
+            <div class="form-group"><label>Deskripsi</label><textarea id="exp-desc" class="form-control" rows="4" placeholder="Jelaskan pekerjaan/kegiatan Anda..."></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('exp-modal')">Batal</button>
+            <button class="btn btn-primary" onclick="saveExp()"><i class="fas fa-save"></i> Simpan</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/base.js"></script>
+<script>
+async function loadExp() {
+    const res = await fetch('/api/experience');
+    const json = await res.json();
+    const tbody = document.getElementById('exp-tbody');
+    if (!json.data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#64748b;">Belum ada data pengalaman.</td></tr>'; return; }
+    tbody.innerHTML = json.data.map((e, i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td><strong>${e.title}</strong></td>
+            <td>${e.company}</td>
+            <td><span class="badge badge-primary">${e.start_year} - ${e.end_year || 'Sekarang'}</span></td>
+            <td><div class="action-btns">
+                <button class="btn btn-secondary btn-sm" onclick="editExp(${e.id})"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" onclick="deleteExp(${e.id},'${e.title}')"><i class="fas fa-trash"></i></button>
+            </div></td>
+        </tr>
+    `).join('');
+}
+
+function resetForm() {
+    ['exp-id','exp-title','exp-company','exp-start','exp-end','exp-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('exp-end').placeholder = 'Sekarang';
+    document.getElementById('modal-title').textContent = 'Tambah Pengalaman';
+}
+
+async function editExp(id) {
+    const res = await fetch(`/api/admin/experience/${id}`);
+    const json = await res.json();
+    if (!json.success) return;
+    const e = json.data;
+    document.getElementById('exp-id').value = e.id;
+    document.getElementById('exp-title').value = e.title;
+    document.getElementById('exp-company').value = e.company;
+    document.getElementById('exp-start').value = e.start_year;
+    document.getElementById('exp-end').value = e.end_year || '';
+    document.getElementById('exp-desc').value = e.description || '';
+    document.getElementById('modal-title').textContent = 'Edit Pengalaman';
+    openModal('exp-modal');
+}
+
+async function saveExp() {
+    const id = document.getElementById('exp-id').value;
+    const data = {
+        title: document.getElementById('exp-title').value,
+        company: document.getElementById('exp-company').value,
+        start_year: document.getElementById('exp-start').value,
+        end_year: document.getElementById('exp-end').value || 'Sekarang',
+        description: document.getElementById('exp-desc').value
+    };
+    if (!data.title || !data.company || !data.start_year) { alert('Jabatan, Perusahaan, dan Tahun Mulai harus diisi!'); return; }
+    const url = id ? `/api/admin/experience/${id}` : '/api/admin/experience';
+    const method = id ? 'PUT' : 'POST';
+    const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    const json = await res.json();
+    closeModal('exp-modal');
+    showAlert('exp-alert', json.message, json.success ? 'success' : 'error');
+    if (json.success) loadExp();
+}
+
+async function deleteExp(id, name) {
+    confirmDelete(`Hapus pengalaman "${name}"?`, async () => {
+        const res = await fetch(`/api/admin/experience/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        showAlert('exp-alert', json.message, json.success ? 'success' : 'error');
+        if (json.success) loadExp();
+    });
+}
+document.addEventListener('DOMContentLoaded', loadExp);
+</script>
+</body>
+</html>
